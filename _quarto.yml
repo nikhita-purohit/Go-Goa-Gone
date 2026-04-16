@@ -1,0 +1,23 @@
+project:
+  type: website
+  output-dir: _site
+
+website:
+  title: "The Cookie Monsters"
+  navbar:
+    background: "#FC6C85"
+    search: true
+    right:
+      - icon: github
+        href: https://github.com/
+      - icon: twitter
+        href: https://twitter.com
+
+format:
+  html:
+    theme: journal
+    mainfont: "News Cycle, sans-serif"
+    toc: true
+    css: styles.css 
+
+editor: visual

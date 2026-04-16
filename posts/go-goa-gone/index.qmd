@@ -1,0 +1,389 @@
+---
+title: "Go Goa Gone"
+author: "Nikhita Purohit and Nishtha Raval"
+editor: source
+date: "2026-04-14"
+categories: Quarto
+format:
+  html:
+    toc: true
+    toc-location: left
+    toc-title: "On this page"
+    toc-depth: 3
+    smooth-scroll: true
+---
+
+![](images/clipboard-3757842495.png)
+
+The Clustering Model
+
+### **Objective:**
+
+We asked 65 people to plan a trip to Goa. Using this data, we aim to cluster their parents into groups to understand the different parent archetypes.
+
+### 1. **Setting up R Packages**
+
+```{r}
+#| message: false
+#| warning: false
+
+library(readr)
+library(tidyverse)
+library(dplyr)
+library(ggformula)
+library(janitor)
+library(visdat)
+library(vcd)
+library(clue)
+
+```
+
+### 2. **Reading Data**
+
+```{r}
+goa <- readr::read_csv("../../data/go-goa-gone.csv", show_col_types = FALSE)
+```
+
+### 3. **Examining and Cleaning Data**
+
+```{r}
+dim(goa)
+str(goa)
+```
+
+```{r}
+head(goa)
+tail(goa)
+```
+
+```{r}
+names(goa)
+```
+
+```{r}
+goa_modified <- goa %>%
+  rename(
+    timestamp = `Timestamp`,
+    gender = `What is your gender?`,
+    birth_order = `Are you an only child, or the oldest, middle, or youngest sibling? \n[0 - only child, 1 - oldest, 2 - middle, 3 - youngest]`,
+    sleepovers = `As a kid, did your parents let you go on sleepovers?`,
+    watched_shinchan = `As a kid, did your parents let you watch Shinchan?`,
+    dating_chill = `How cool are your parents about dating? (1 - super strict, 5 - super chill)`,
+    cgpa = `What is your current CGPA?`,
+    call_freq = `How many times do you call your parents in a week? (Numeric)`,
+    group_size = `How many people are going on the trip?  (Numeric)`,
+    trusted_friends = `How many people in the travel group do your parents actually know and trust by name?  (Numeric)`,
+    stay_quality = `Where are you planning to stay? (1 - shady motel, 5 - reputed hotel)`,
+    travel_mode = `How are you getting there? (1 - chaotic, 5 - organized travel)`,
+    itinerary_shared = `Have you shared an itinerary with them or is it a 'we'll figure it out' vibe?`,
+    last_trip_status = `Did your parents actually let you go on the last trip you asked them for?`
+  )
+```
+
+```{r}
+names(goa_modified)
+```
+
+```{r}
+goa_modified <- goa_modified %>%
+  dplyr::mutate(across(where(is.character), as.factor)) %>% 
+  relocate(where(is.factor))
+glimpse(goa_modified)
+```
+
+```{r}
+goa_modified %>%
+  DT::datatable(
+    style = "default",
+    caption = htmltools::tags$caption(
+      style = "caption-side: top; text-align: left; color: black; font-size: 100%;", "Go Goa Gone Dataset (Clean)"
+    ),
+    options = list(pageLength = 10, autoWidth = TRUE)
+  ) %>%
+  DT::formatStyle(
+    columns = names(goa_modified),
+    fontFamily = "Arial",
+    fontSize = "12px",
+  )
+```
+
+### 4. **Data Dictionary**
+
+**Quantitative Data**
+
+1.  cgpa (dbl): The participant’s current Cumulative Grade Point Average (CGPA).
+2.  dating_chill (int): A rating of parental strictness regarding dating, ranging from 1 (super strict) to 5 (super chill).
+3.  call_freq (int): The number of times the participant calls their parents per week.
+4.  group_size (int): The total number of people planning to attend the trip.
+5.  trusted_friends (int): The number of people in the travel group that the parents know and trust by name.
+6.  stay_quality (int): A rating of the planned accommodation, ranging from 1 (shady motel) to 5 (reputed hotel).
+7.  travel_mode (int): A rating of the organization level of transportation, ranging from 1 (chaotic) to 5 (organized travel).
+
+**Qualitative Data**
+
+1.  timestamp (fct): The date and time the survey response was recorded.
+2.  gender (fct): The participant’s self-identified gender.
+3.  birth_order (fct): The participant’s sibling status \[0 - only child, 1 - oldest, 2 - middle, 3 - youngest\].
+4.  sleepovers (fct): Indicates whether the participant was allowed to go on sleepovers as a child (Yes/No).
+5.  watched_shinchan (fct): Indicates whether the participant was allowed to watch the show Shinchan as a child (Yes/No).
+6.  itinerary_shared (fct): Indicates whether a formal plan was shared with parents or if it is a "we'll figure it out" vibe.
+7.  last_trip_status (fct): States whether the participant's parents allowed them to go on the most recent trip they requested.
+
+### 5. **Graphs**
+
+```{r}
+pairs(goa_modified[, c(7:14)])
+```
+
+```{r}
+heatmap(cor(goa_modified[, c(7:14)]))
+```
+
+```{r}
+gf_bar(~ gender, 
+       fill = ~ last_trip_status, 
+       position = "fill",         
+       data = goa_modified) %>%
+  gf_labs(title = "Proportion of Last Trip Status by Gender", 
+          x = "Gender", 
+          y = "Proportion",
+          fill = "Last Trip Status")%>%
+  gf_theme(theme_minimal()) %>%                      
+  gf_refine(scale_fill_manual(values = c("pink", "darkolivegreen")))
+```
+
+```{r}
+gf_bar(~ birth_order, 
+       fill = ~ last_trip_status, 
+       position = "fill",          
+       data = goa_modified) %>%
+  gf_labs(title = "Trip Approval Probability by Birth Order", 
+          x = "Birth Order (0=Only, 1=Oldest, 2=Middle, 3=Youngest)", 
+          y = "Proportion",
+          fill = "Last Trip Status")%>%
+  gf_theme(theme_minimal()) %>%                      
+  gf_refine(scale_fill_manual(values = c("cadetblue", "azure3")))
+```
+
+```{r}
+gf_bar(~ itinerary_shared, 
+       fill = ~ last_trip_status, 
+       position = "fill",          
+       data = goa_modified) %>%
+  gf_labs(title = "Effect of Sharing an Itinerary on Approval", 
+          x = "Was an Itinerary Shared?", 
+          y = "Proportion",
+          fill = "Last Trip Status")%>%
+  gf_theme(theme_minimal()) %>%                      
+  gf_refine(scale_fill_manual(values = c("burlywood", "darkslategrey")))
+```
+
+```{r}
+gf_bar(~ sleepovers, 
+       fill = ~ last_trip_status, 
+       position = "fill",          
+       data = goa_modified) %>%
+  gf_labs(title = "Childhood Sleepover Rules vs. College Trip Approval", 
+          x = "Allowed Sleepovers as a Kid?", 
+          y = "Proportion",
+          fill = "Last Trip Status")%>%
+  gf_theme(theme_minimal()) %>%                      
+  gf_refine(scale_fill_manual(values = c("pink", "chocolate4")))
+```
+
+```{r}
+gf_bar(~ as.factor(call_freq), 
+       fill = ~ last_trip_status, 
+       position = "fill",          
+       data = goa_modified) %>%
+  gf_labs(title = "Weekly Call Frequency vs. Trip Approval", 
+          x = "Number of Calls per Week", 
+          y = "Proportion",
+          fill = "Last Trip Status") %>%
+  gf_theme(theme_minimal()) %>%                      
+  gf_refine(scale_fill_manual(values = c("mediumpurple4", "plum")))
+```
+
+```{r}
+gf_bar(~ as.factor(watched_shinchan), 
+       fill = ~ last_trip_status, 
+       position = "fill",          
+       data = goa_modified) %>%
+  gf_labs(title = "Childhood Shinchan Rules vs. Goa Approval", 
+          x = "Was allowed to watch Shinchan?", 
+          y = "Proportion",
+          fill = "Last Trip Status") %>%
+  gf_theme(theme_minimal()) %>%                       
+  gf_refine(scale_fill_manual(values = c("palevioletred", "darkolivegreen2")))
+```
+
+### 6. **Clustering**
+
+```{r}
+names(goa_modified)
+```
+
+```{r}
+cols_for_clustering <- c("dating_chill","call_freq","stay_quality","trusted_friends","cgpa")
+df <- goa_modified[, cols_for_clustering]
+goa_scaled <- scale(df)
+```
+
+```{r}
+wss <- function(k) {
+  set.seed(334)
+  kmeans(goa_scaled, k, nstart = 30)$tot.withinss
+}
+```
+
+```{r}
+k_values <- 1:15
+```
+
+```{r}
+wss_values <- map_dbl(k_values, wss)
+```
+
+```{r}
+plot(k_values, wss_values,
+     type="b", pch = 19, frame = FALSE, 
+     xlab="Number of clusters K",
+     ylab="Total within-clusters sum of squares")
+```
+
+```{r}
+dim(goa_scaled)
+```
+
+```{r}
+set.seed(334)
+
+final <- kmeans(goa_scaled, 7, iter.max = 10, nstart = 30)
+final
+```
+
+```{r}
+final$size
+```
+
+```{r}
+final$cluster
+```
+
+```{r}
+names(df)
+```
+
+```{r}
+names(goa_modified)
+```
+
+```{r}
+df$gender <- goa_modified$gender
+df$birth_order <- goa_modified$birth_order
+df$cluster <- final$cluster
+```
+
+```{r}
+table(df$cluster)
+```
+
+```{r}
+names(df)
+```
+
+```{r}
+df <- select(df, cluster, dating_chill, call_freq, stay_quality, trusted_friends, cgpa)
+aggregate(. ~ cluster, 
+          data = df[, c("cluster", "dating_chill", "call_freq", "stay_quality", "trusted_friends", "cgpa")], 
+          FUN = function(x) round(mean(x), 2))
+```
+
+### 7. **The Prediction Model**
+
+```{r}
+parent_centers <- final$centers
+
+predict_parent_cluster <- function(new_data) {
+  cl_predict(goa_clusters, new_data)
+}
+
+new_parent <- data.frame(
+  dating_chill = 2,
+  call_freq = 8,
+  stay_quality = 3,
+  trusted_friends = 8,
+  cgpa = 6
+)
+
+new_parent_scaled <- scale(new_parent, 
+                           center = attr(goa_scaled, "scaled:center"), 
+                           scale = attr(goa_scaled, "scaled:scale"))
+
+assigned_cluster <- cl_predict(final, new_parent_scaled)
+print(paste("This parent belongs to Cluster:", assigned_cluster))
+```
+
+### 8. **Clustering Using HClust**
+
+```{r}
+# Pick the columns that have numbers
+# (Adjust the names if they differ slightly in your CSV)
+goa_numeric <- goa_modified[, c("cgpa", "call_freq", "group_size", "trusted_friends")]
+
+# Remove any rows with missing values so the distance matrix doesn't break
+goa_clean <- na.omit(goa_numeric)
+```
+
+```{r}
+# Standardize the data
+goa_scaled <- scale(goa_clean)
+```
+
+```{r}
+# Create the distance matrix
+d <- dist(goa_scaled, method = "euclidean")
+
+# Run the hierarchical clustering
+goa_hclust <- hclust(d, method = "ward.D2")
+```
+
+```{r}
+# Plot the tree
+plot(goa_hclust, main = "Cluster Dendrogram for Goa Trip", xlab = "", sub = "")
+```
+
+```{r}
+# Cut into 3 groups
+clusters <- cutree(goa_hclust, k = 3)
+
+# Add back to your cleaned data frame
+goa_final <- cbind(goa_clean, cluster = clusters)
+
+# Check the averages of each cluster to see what they represent
+aggregate(. ~ cluster, data = goa_final, FUN = mean)
+```
+
+### 9. **Parent Archetypes Inferred from the Clusters**
+
+Cluster 1 - The Social Parents: They are progressive about dating and don't require you to call them often, but they require a high number of friends they know and trust before saying yes.
+
+Cluster 2 - The Helicopter Parents: They need you to call them multiple times a day to let them know what's going on and they are not cool about dating. Also, you need to have a moderate CGPA for them to agree to any of your plans.
+
+Cluster 3 - The Academic Parents: You don't have to call them often, you can be in a relationship, and you can stay in the cheapest hotel, as long as you have a great CGPA.
+
+Cluster 4 - The Safety First Parents: They are super cool about dating and they'll let you go anywhere as long as you stay in a safe, reputed hotel and you are with a large group of trusted friends.
+
+Cluster 5 - The Balanced Parents: They expect a good CGPA and a reasonable amount of communication. They are overall moderate and balanced.
+
+Cluster 6 - The Low Effort Parents: These parents have the lowest involvement. They don't require you to call them, nor do they expect high grades from you.
+
+Cluster 7 - The Skeptical Parents: These parents are not very chill about dating and they also expect you to call them often. Chances of them letting you go are very low.
+
+### 10. **Summary**
+
+From the heat map, we observed that there was a correlation between birth order and travel mode. People who are the youngest siblings tend to take better transport. Also, it was found that people who tend to call their parents more often in a week stay in better accommodations.
+
+Not surprisingly, there was a bias when it came to gender. Women are less likely to be allowed on trips compared to men. Parents of only children are more strict when it comes to sending their child on a trip. There was no pattern seen among older, middle or younger siblings. There was not much effect of sharing an itinerary on parental approval. Understandably, people who weren't allowed to go for sleepovers as kids were more likely to be restricted from going to Goa. Shinchan being a slightly inappropriate cartoon for children, we expected that parents who didn't let their children watch Shinchan would also deny their request for a trip. However, the data shows that Shinchan watchers were more likely to receive a 'no' from their parents. Lastly, weekly call frequency had a varying effect on trip approval, and we couldn't interpret much from it.
+
+We clustered the parents into 7 groups using attributes we thought made the most impact. We also tried using Hclust and managed to cluster the parents into 3 archetypes. We found the Hclust tree-cutting step to be much easier to understand.

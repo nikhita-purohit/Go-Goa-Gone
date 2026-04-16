@@ -1,0 +1,64 @@
+---
+title: "A3 Report"
+editor: source
+author: "Nikhita Purohit and Nishtha Raval"
+date: "2026-04-16"
+categories: Report
+format:
+  html:
+    toc: true
+    toc-location: left
+    toc-title: "On this page"
+    toc-depth: 3
+    smooth-scroll: true
+---
+
+![](images/clipboard-3275945661.png){width="900" height="400"}
+
+Project Overview
+
+### Project Name
+
+Go Goa Gone
+
+### Core Motivation & Goal
+
+Asking permission from parents for a trip is a universal experience for all students. From sleepovers to college trips with friends, it is not just a conversation but often a complex game of strategy and mental chess for many students to persuade them into the desired response. Even with parents who are more relaxed to these situations, getting everyone's parents' permissions for a group trip is an amusing experience to watch as it sheds light on the varied parenting styles and dynamics each person has. As this has been something we have lived through as well, we thought it would be a fun, interesting and relatable topic to work on.
+
+### A2 Work Summary
+
+Our A2 was a different project called "How cooked are you?". "Cooked" is modern slang for being in a hopeless situation, finished, doomed, or severely overwhelmed/exhausted. It implies a state of irreparable trouble ("we are cooked") or extreme fatigue ("I'm totally cooked"). It is frequently used in Gen Z, gaming, and online culture to describe failure, defeat, or being "fried" mentally.
+
+We developed a Logistic Regression model using a data set of 13 questions answered by 87 people. We tested out various models with different parameters each to pinpoint the crucial ones and whittle out the weaker correlations. We also explored multiple data visualizations such as histograms and bar graphs to improve our understanding of the data. After multiple rounds of these explorations and team discussions about what result can we most accurately show while also making the output rewarding enough, we decided to give a clear Yes or No answer along with a short description specific and unique to a numeric value generated after a participant finishes the quiz.
+
+### Improvements & Rationale
+
+After completing our A2, upon further review and analysis, we discovered certain missteps which we had taken during the model building. We created a column of our own interpretation to use for prediction which was an incorrect approach methodologically. Since it was impossible to correct this issue without re-doing the entire surveying, we decided to build something out of scratch. The core reason of not re-doing the raw data was not because of time constraints, but due to the fact that it was unlikely that we would get enough responses on the same survey again as it would be mistaken for the original survey which would consequently lead to a smaller data set than the ideal.
+
+After the decision to redefine the project scope into something new altogether, we reflected on our past mistakes to improve our approach the second time around. We defined the type of model we want to build beforehand and therefore tried to optimize our questions to more naturally align with it. This led us to consciously including binary questions which were ideal for a logistic regression model. Despite this, the nature of the data turned out to be such that logistic regression no longer seemed like the best fit to explain it. Since we wanted a model which offers a good explanation to the data and not vice versa, we chose to steer our project towards K-Means i.e clustering instead.
+
+### Results Analysis
+
+The final clustering model created 7 clusters :
+
+-   **Cluster 1 - The Social Parents:** They are progressive about dating and don't require you to call them often, but they require a high number of friends they know and trust before saying yes.
+
+-   **Cluster 2 - The Helicopter Parents:** They need you to call them multiple times a day to let them know what's going on and they are not cool about dating. Also, you need to have a moderate CGPA for them to agree to any of your plans.
+
+-   **Cluster 3 - The Academic Parents:** You don't have to call them often, you can be in a relationship, and you can stay in the cheapest hotel, as long as you have a great CGPA.
+
+-   **Cluster 4 - The Safety First Parents:** They are super cool about dating and they'll let you go anywhere as long as you stay in a safe, reputed hotel and you are with a large group of trusted friends.
+
+-   **Cluster 5 - The Balanced Parents:** They expect a good CGPA and a reasonable amount of communication. They are overall moderate and balanced.
+
+-   **Cluster 6 - The Low Effort Parents:** These parents have the lowest involvement. They don't require you to call them, nor do they expect high grades from you.
+
+-   **Cluster 7 - The Skeptical Parents:** These parents are not very chill about dating and they also expect you to call them often. Chances of them letting you go are very low.
+
+The **Goa Trip** clustering analysis utilized K-means clustering to identify seven distinct personas among participants, effectively explaining **61.1%** of the data variance. By evaluating variables such as social habits, accommodation preferences, and academic standing, the model reveals various types of student travelers. While the majority of the people (Cluster 5) followed a balanced, moderate approach to trip preferences, the analysis successfully isolated specific behavioral outliers. These include the **"The Helicopter Parents"** (Cluster 2), characterized by exceptionally high communication frequency, and **"The Safety First Parents"** (Cluster 4), who prioritized high-quality stays and trusted social circles over the broader "chilling" or dating scenes typically associated with college trips.
+
+The model’s validity is supported by the Scree Plot, where the "elbow" at k=7, representing an optimal balance between the model's complexity and the minimization of the within-cluster sum of squares. A visual verification through the **Cluster Dendrogram** and **Correlation Heatmap** highlighted significant relationships, such as the strong bond between group size0 and the presence of trusted friends. Interestingly, variables like CGPA acted as a primary differentiator for smaller, unique clusters, suggesting that academic lifestyle may subtly influence travel priorities. This division provided a data-driven foundation for tailoring trip itineraries that cater to both the generalist majority and the specialized needs of smaller, niche groups.
+
+### Future Work Plan
+
+Due to the small nature of the data set, we would like to look into Jaccard distance and Gower's distance as ways to further refine the model and spot insights which we may have otherwise missed through the general K-means method. Alongside, we would also be interested in exploring and comparing the subsets of clustering methods such as K-mode and K-mediods to further gain an understanding of which approach is suited for what type and size of data set.
